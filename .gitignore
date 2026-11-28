@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.db
+*.sqlite3
+mig.db
+nexus.db
+migration_check.db
+ci.db
+
+# Node / console
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Tooling
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.swp

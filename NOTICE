@@ -1,0 +1,31 @@
+NEXUS CLOUD
+Copyright (c) 2026 NEXUS CLOUD contributors
+
+This product contains code derived from "fastapi-management-api" by MedinDev,
+distributed under the MIT License. The original copyright notice is preserved in
+the LICENSE file and applies to the inherited portions of this repository.
+
+Inherited (and retained in spirit or in code):
+  - Project scaffolding conventions: FastAPI application factory, Alembic
+    migrations, layered app/ package, Docker-based workflow.
+  - The MIT licence and its original copyright line.
+
+New work in this repository (replacing the inherited domain layer):
+  - Multi-tenant domain model: organizations, memberships, roles, permissions,
+    API keys, quotas, compute nodes, networks, subnets, IP allocations,
+    security groups, volumes, snapshots, reservations, lifecycle transitions,
+    provisioning jobs and attempts, outbox events, audit events,
+    reconciliation runs and issues.
+  - Services: RBAC, quota reservation, scheduling (four strategies),
+    lifecycle state machine, provisioning engine, reconciliation, IPAM,
+    storage, audit, dashboard aggregation.
+  - Infrastructure providers: provider protocol, mock provider, Proxmox VE
+    adapter.
+  - Worker runtime: inline runner and Celery application.
+  - Observability: Prometheus metric definitions, JSON logging, request and
+    trace correlation, health/readiness endpoints, Grafana dashboard.
+  - React/TypeScript operator console (17 screens).
+  - Test suite (79 tests) and all documentation in docs/.
+
+No third-party code was copied into this repository beyond declared dependencies
+in pyproject.toml and frontend/package.json.
