@@ -90,11 +90,15 @@ async def test_worker_retries_transient_failures(client, vm_payload, monkeypatch
         attempts = list(
             (
                 await session.execute(
-                    select(JobAttempt).where(JobAttempt.job_id == job_id).order_by(JobAttempt.attempt_no)
+                    select(JobAttempt)
+                    .where(JobAttempt.job_id == job_id)
+                    .order_by(JobAttempt.attempt_no)
                 )
             ).scalars()
         )
-        instances = (await session.execute(select(func.count()).select_from(SimulatedInstance))).scalar_one()
+        instances = (
+            await session.execute(select(func.count()).select_from(SimulatedInstance))
+        ).scalar_one()
     assert [attempt.status.value for attempt in attempts] == ["failed", "failed", "succeeded"]
     assert instances == 1
 
@@ -126,9 +130,7 @@ async def test_non_retryable_failure_releases_resources(client, vm_payload, monk
         ).scalar_one()
         reservation = (
             await session.execute(
-                select(ResourceReservation).where(
-                    ResourceReservation.virtual_machine_id == vm_id
-                )
+                select(ResourceReservation).where(ResourceReservation.virtual_machine_id == vm_id)
             )
         ).scalar_one()
     assert node.reserved_vcpu == 0
@@ -145,7 +147,9 @@ async def test_duplicate_job_delivery_is_harmless(client, vm_payload):
     assert await process_job(job_id) is False
 
     async with AsyncSessionLocal() as session:
-        instances = (await session.execute(select(func.count()).select_from(SimulatedInstance))).scalar_one()
+        instances = (
+            await session.execute(select(func.count()).select_from(SimulatedInstance))
+        ).scalar_one()
         attempts = (
             await session.execute(
                 select(func.count()).select_from(JobAttempt).where(JobAttempt.job_id == job_id)

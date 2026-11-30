@@ -20,14 +20,14 @@ async def _prepare_nodes():
     async with AsyncSessionLocal() as session:
         # node-a: 75% full, node-b: empty, node-c: 50% full
         await session.execute(
-            update(ComputeNode).where(ComputeNode.id == a).values(
-                reserved_vcpu=3, reserved_memory_mb=3072, reserved_storage_gb=75
-            )
+            update(ComputeNode)
+            .where(ComputeNode.id == a)
+            .values(reserved_vcpu=3, reserved_memory_mb=3072, reserved_storage_gb=75)
         )
         await session.execute(
-            update(ComputeNode).where(ComputeNode.id == c).values(
-                reserved_vcpu=4, reserved_memory_mb=8192, reserved_storage_gb=200
-            )
+            update(ComputeNode)
+            .where(ComputeNode.id == c)
+            .values(reserved_vcpu=4, reserved_memory_mb=8192, reserved_storage_gb=200)
         )
         await session.commit()
     return a, b, c
@@ -133,26 +133,36 @@ async def test_comparison_returns_all_strategies(client):
 async def test_reserve_and_release_capacity(client):
     node_id = await create_node(vcpu=4, memory_mb=4096, storage_gb=100)
     async with AsyncSessionLocal() as session:
-        node = (await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))).scalar_one()
+        node = (
+            await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))
+        ).scalar_one()
         assert await scheduler.reserve_capacity(session, node, _request(vcpu=2))
         await session.commit()
-        node = (await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))).scalar_one()
+        node = (
+            await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))
+        ).scalar_one()
         assert node.reserved_vcpu == 2
         await scheduler.release_capacity(session, node_id, _request(vcpu=2))
         await session.commit()
-        node = (await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))).scalar_one()
+        node = (
+            await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))
+        ).scalar_one()
     assert node.reserved_vcpu == 0
 
 
 async def test_oversubscription_is_disabled_by_default(client):
     node_id = await create_node(vcpu=2, memory_mb=2048, storage_gb=50)
     async with AsyncSessionLocal() as session:
-        node = (await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))).scalar_one()
+        node = (
+            await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))
+        ).scalar_one()
         assert await scheduler.reserve_capacity(
             session, node, _request(vcpu=2, memory_mb=2048, disk_gb=50)
         )
         await session.commit()
-        node = (await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))).scalar_one()
+        node = (
+            await session.execute(select(ComputeNode).where(ComputeNode.id == node_id))
+        ).scalar_one()
         # No room for a second equal request without an explicit factor > 1.
         assert not await scheduler.reserve_capacity(
             session, node, _request(vcpu=1, memory_mb=256, disk_gb=1)

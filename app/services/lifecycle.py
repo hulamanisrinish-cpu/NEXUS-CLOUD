@@ -29,7 +29,12 @@ ALLOWED_TRANSITIONS: dict[VMStatus, set[VMStatus]] = {
     VMStatus.STOPPING: {VMStatus.STOPPED, VMStatus.FAILED, VMStatus.DELETING},
     VMStatus.STOPPED: {VMStatus.RESTARTING, VMStatus.QUEUED, VMStatus.FAILED, VMStatus.DELETING},
     VMStatus.RESTARTING: {VMStatus.RUNNING, VMStatus.FAILED, VMStatus.DELETING},
-    VMStatus.FAILED: {VMStatus.QUEUED, VMStatus.PROVISIONING, VMStatus.DELETING, VMStatus.REQUESTED},
+    VMStatus.FAILED: {
+        VMStatus.QUEUED,
+        VMStatus.PROVISIONING,
+        VMStatus.DELETING,
+        VMStatus.REQUESTED,
+    },
     VMStatus.DELETING: {VMStatus.DELETED, VMStatus.FAILED},
     VMStatus.DELETED: set(),
 }

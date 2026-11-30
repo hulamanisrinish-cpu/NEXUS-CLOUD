@@ -11,7 +11,9 @@ from app.models import Membership, Permission, Role, RolePermission, User
 
 async def ensure_rbac_seeded(session: AsyncSession) -> None:
     """Idempotently create permissions and system roles."""
-    existing_permissions = dict.fromkeys((await session.execute(select(Permission.key))).scalars().all())
+    existing_permissions = dict.fromkeys(
+        (await session.execute(select(Permission.key))).scalars().all()
+    )
     created_permissions: dict[str, Permission] = {}
     for key, description in ALL_PERMISSIONS.items():
         if key not in existing_permissions:

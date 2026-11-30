@@ -10,7 +10,8 @@ from pydantic import BaseModel, EmailStr, Field, field_validator
 from app.schemas.common import ORMModel
 
 _PASSWORD_RULES = (
-    "Password must be at least 10 characters and contain an uppercase letter, "
+    # Bandit B105 false positive: this is a validation message, not a credential.
+    "Password must be at least 10 characters and contain an uppercase letter, "  # nosec B105
     "a lowercase letter and a digit."
 )
 SLUG_PATTERN = re.compile(r"^[a-z0-9]([a-z0-9-]{1,38}[a-z0-9])?$")

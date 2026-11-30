@@ -200,9 +200,7 @@ async def request_power_action(
         requested_by_id=actor_user_id,
     )
     await quota_service.reserve(session, vm.organization_id, QuotaRequest(jobs=1))
-    provisioning.add_outbox(
-        session, "provisioning.job.queued", {"vm_id": vm.id, "action": action}
-    )
+    provisioning.add_outbox(session, "provisioning.job.queued", {"vm_id": vm.id, "action": action})
     audit.record(
         session,
         action=f"vm.{action}_requested",
@@ -246,9 +244,7 @@ async def request_delete(
     return job
 
 
-async def latest_reservation(
-    session: AsyncSession, vm_id: int
-) -> ResourceReservation | None:
+async def latest_reservation(session: AsyncSession, vm_id: int) -> ResourceReservation | None:
     return (
         await session.execute(
             select(ResourceReservation)

@@ -159,7 +159,9 @@ class RolePermission(Base):
 
 class Membership(Base):
     __tablename__ = "memberships"
-    __table_args__ = (UniqueConstraint("organization_id", "user_id", name="uq_membership_org_user"),)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "user_id", name="uq_membership_org_user"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     organization_id: Mapped[int] = mapped_column(
@@ -587,7 +589,9 @@ class IPAllocation(Base):
         ForeignKey("virtual_machines.id", ondelete="SET NULL"), index=True
     )
     ip_address: Mapped[str] = mapped_column(String(43), nullable=False)
-    kind: Mapped[IPKind] = mapped_column(enum_column(IPKind), default=IPKind.PRIVATE, nullable=False)
+    kind: Mapped[IPKind] = mapped_column(
+        enum_column(IPKind), default=IPKind.PRIVATE, nullable=False
+    )
     created_at: Mapped[datetime] = created_at_column()
 
     subnet: Mapped[Subnet] = relationship(back_populates="allocations")

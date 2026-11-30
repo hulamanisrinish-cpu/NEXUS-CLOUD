@@ -143,7 +143,10 @@ async def authenticate(session: AsyncSession, email: str, password: str) -> User
     ).scalar_one_or_none()
     if user is None:
         # Perform a dummy verification to keep timing broadly constant.
-        verify_password(password, "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+        verify_password(
+            password,
+            "$argon2id$v=19$m=65536,t=3,p=4$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        )
         return None
     if not verify_password(password, user.hashed_password):
         audit.record(
@@ -173,15 +176,16 @@ async def issue_tokens(
     rotated_from: str | None = None,
 ) -> dict[str, Any]:
     family = family or uuid.uuid4().hex
+    # token_type values are JWT/OAuth claims, not credentials (bandit B105/B106 false positives).
     access_token, access_jti, _ = create_token(
         subject=str(user.id),
-        token_type="access",
+        token_type="access",  # nosec B106
         expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
         extra={"email": user.email, "superuser": user.is_superuser},
     )
     refresh_token, refresh_jti, refresh_expires = create_token(
         subject=str(user.id),
-        token_type="refresh",
+        token_type="refresh",  # nosec B106
         expires_delta=refresh_token_ttl(),
         family=family,
     )
@@ -201,7 +205,7 @@ async def issue_tokens(
     return {
         "access_token": access_token,
         "refresh_token": refresh_token,
-        "token_type": "bearer",
+        "token_type": "bearer",  # nosec B105
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     }
 
@@ -318,9 +322,7 @@ async def request_password_reset(
     return raw_token
 
 
-async def confirm_password_reset(
-    session: AsyncSession, token: str, new_password: str
-) -> None:
+async def confirm_password_reset(session: AsyncSession, token: str, new_password: str) -> None:
     record = (
         await session.execute(
             select(PasswordResetToken).where(PasswordResetToken.token_hash == hash_token(token))
@@ -399,7 +401,9 @@ async def authenticate_api_key(session: AsyncSession, key: str) -> tuple[APIKey,
         return None
     if not secrets.compare_digest(api_key.key_hash, hash_api_key(key)):
         return None
-    user = (await session.execute(select(User).where(User.id == api_key.user_id))).scalar_one_or_none()
+    user = (
+        await session.execute(select(User).where(User.id == api_key.user_id))
+    ).scalar_one_or_none()
     if user is None or not user.is_active:
         return None
     api_key.last_used_at = _utcnow()

@@ -188,7 +188,9 @@ class ProxmoxProvider(InfrastructureProvider):
 
     async def delete_instance(self, instance_id: str) -> None:
         node = self._default_node
-        upid = await self._request("DELETE", f"/nodes/{node}/qemu/{instance_id}", params={"purge": 1})
+        upid = await self._request(
+            "DELETE", f"/nodes/{node}/qemu/{instance_id}", params={"purge": 1}
+        )
         if upid:
             await self._wait_task(node, str(upid))
 

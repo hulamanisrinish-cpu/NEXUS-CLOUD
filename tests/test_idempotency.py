@@ -28,7 +28,9 @@ async def test_repeated_request_returns_same_vm(client, vm_payload):
     assert second.json()["idempotent_replay"] is True
 
     async with AsyncSessionLocal() as session:
-        vm_count = (await session.execute(select(func.count()).select_from(VirtualMachine))).scalar_one()
+        vm_count = (
+            await session.execute(select(func.count()).select_from(VirtualMachine))
+        ).scalar_one()
         job_count = (
             await session.execute(select(func.count()).select_from(ProvisioningJob))
         ).scalar_one()
@@ -50,9 +52,7 @@ async def test_same_key_with_different_body_conflicts(client, vm_payload):
     key = f"idem-{uuid.uuid4().hex}"
     headers = {**tenant["headers"], "Idempotency-Key": key}
 
-    assert (
-        await client.post("/api/v1/vms", headers=headers, json=vm_payload)
-    ).status_code == 201
+    assert (await client.post("/api/v1/vms", headers=headers, json=vm_payload)).status_code == 201
 
     different = {**vm_payload, "vcpu": 4}
     response = await client.post("/api/v1/vms", headers=headers, json=different)

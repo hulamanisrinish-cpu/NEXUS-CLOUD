@@ -15,9 +15,7 @@ async def test_cross_tenant_resource_isolation(client, vm_payload):
     vm_id = created.json()["virtual_machines"][0]["id"]
 
     # Alpha can read it.
-    assert (
-        await client.get(f"/api/v1/vms/{vm_id}", headers=alpha["headers"])
-    ).status_code == 200
+    assert (await client.get(f"/api/v1/vms/{vm_id}", headers=alpha["headers"])).status_code == 200
 
     # Beta cannot, and receives 404 rather than 403 to avoid leaking existence.
     cross = await client.get(f"/api/v1/vms/{vm_id}", headers=beta["headers"])

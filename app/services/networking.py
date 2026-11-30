@@ -18,7 +18,11 @@ from app.services.quota import QuotaRequest
 
 
 async def create_network(
-    session: AsyncSession, *, organization_id: int, payload: NetworkCreate, actor_user_id: int | None
+    session: AsyncSession,
+    *,
+    organization_id: int,
+    payload: NetworkCreate,
+    actor_user_id: int | None,
 ) -> Network:
     existing = (
         await session.execute(
@@ -163,7 +167,9 @@ async def allocate_ip(
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
-        raise Conflict("That IP address was allocated concurrently", details={"ip": candidate}) from exc
+        raise Conflict(
+            "That IP address was allocated concurrently", details={"ip": candidate}
+        ) from exc
     audit.record(
         session,
         action="ip.allocated",

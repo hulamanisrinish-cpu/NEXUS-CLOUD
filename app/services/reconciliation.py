@@ -376,9 +376,7 @@ async def _refresh_issue_gauge(session: AsyncSession) -> None:
 
 async def resolve_issue(session: AsyncSession, issue_id: int) -> ReconciliationIssue:
     issue = (
-        await session.execute(
-            select(ReconciliationIssue).where(ReconciliationIssue.id == issue_id)
-        )
+        await session.execute(select(ReconciliationIssue).where(ReconciliationIssue.id == issue_id))
     ).scalar_one_or_none()
     if issue is None:
         raise Conflict("Reconciliation issue not found")

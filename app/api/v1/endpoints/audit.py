@@ -48,9 +48,7 @@ async def list_audit_events(
         stmt = stmt.where(AuditEvent.created_at <= until)
     if search:
         like = f"%{search}%"
-        stmt = stmt.where(
-            or_(AuditEvent.action.ilike(like), AuditEvent.resource_type.ilike(like))
-        )
+        stmt = stmt.where(or_(AuditEvent.action.ilike(like), AuditEvent.resource_type.ilike(like)))
     stmt = stmt.order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
     return await paginate(db, stmt, pagination, schema=AuditEventRead)
 

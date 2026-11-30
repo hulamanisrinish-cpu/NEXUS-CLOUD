@@ -13,7 +13,9 @@ from app.schemas.common import ORMModel
 
 VM_NAME_PATTERN = re.compile(r"^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$")
 HOSTNAME_PATTERN = re.compile(r"^[a-zA-Z0-9]([a-zA-Z0-9.-]{0,253}[a-zA-Z0-9])?$")
-SSH_KEY_PATTERN = re.compile(r"^(ssh-(rsa|ed25519)|ecdsa-sha2-nistp(256|384|521)) [A-Za-z0-9+/=]+( .*)?$")
+SSH_KEY_PATTERN = re.compile(
+    r"^(ssh-(rsa|ed25519)|ecdsa-sha2-nistp(256|384|521)) [A-Za-z0-9+/=]+( .*)?$"
+)
 TAG_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9:_-]{0,31}$")
 
 SUPPORTED_IMAGES = {
@@ -126,7 +128,9 @@ class VMCreate(BaseModel):
     @classmethod
     def _image(cls, value: str) -> str:
         if value not in SUPPORTED_IMAGES:
-            raise ValueError(f"Unsupported image. Choose one of: {', '.join(sorted(SUPPORTED_IMAGES))}")
+            raise ValueError(
+                f"Unsupported image. Choose one of: {', '.join(sorted(SUPPORTED_IMAGES))}"
+            )
         return value
 
     @field_validator("region")
@@ -197,7 +201,8 @@ class VMUpdate(BaseModel):
     @model_validator(mode="after")
     def _at_least_one(self) -> VMUpdate:
         if all(
-            getattr(self, field) is None for field in ("vcpu", "memory_mb", "disk_gb", "tags", "metadata")
+            getattr(self, field) is None
+            for field in ("vcpu", "memory_mb", "disk_gb", "tags", "metadata")
         ):
             raise ValueError("At least one field must be provided")
         return self

@@ -128,9 +128,7 @@ async def register_tenant(
     }
 
 
-async def add_member(
-    client: AsyncClient, tenant: dict, *, email: str, role: str
-) -> dict:
+async def add_member(client: AsyncClient, tenant: dict, *, email: str, role: str) -> dict:
     """Register a user and add them to an existing tenant."""
     response = await client.post(
         "/api/v1/auth/register",

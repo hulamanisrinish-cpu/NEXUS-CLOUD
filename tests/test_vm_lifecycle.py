@@ -56,28 +56,24 @@ async def test_create_provision_and_inspect(client, vm_payload):
 async def test_power_actions_and_delete_release_capacity(client, vm_payload):
     node_id = await create_node()
     tenant = await register_tenant(client)
-    vm = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["virtual_machines"][0]
+    vm = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "virtual_machines"
+    ][0]
     await drain_queue()
 
-    stop = await client.post(
-        f"/api/v1/vms/{vm['id']}/actions/stop", headers=tenant["headers"]
-    )
+    stop = await client.post(f"/api/v1/vms/{vm['id']}/actions/stop", headers=tenant["headers"])
     assert stop.status_code == 200, stop.text
     await drain_queue()
-    assert (
-        await client.get(f"/api/v1/vms/{vm['id']}", headers=tenant["headers"])
-    ).json()["status"] == "stopped"
+    assert (await client.get(f"/api/v1/vms/{vm['id']}", headers=tenant["headers"])).json()[
+        "status"
+    ] == "stopped"
 
-    start = await client.post(
-        f"/api/v1/vms/{vm['id']}/actions/start", headers=tenant["headers"]
-    )
+    start = await client.post(f"/api/v1/vms/{vm['id']}/actions/start", headers=tenant["headers"])
     assert start.status_code == 200
     await drain_queue()
-    assert (
-        await client.get(f"/api/v1/vms/{vm['id']}", headers=tenant["headers"])
-    ).json()["status"] == "running"
+    assert (await client.get(f"/api/v1/vms/{vm['id']}", headers=tenant["headers"])).json()[
+        "status"
+    ] == "running"
 
     delete = await client.delete(f"/api/v1/vms/{vm['id']}", headers=tenant["headers"])
     assert delete.status_code == 200
@@ -110,17 +106,15 @@ async def test_power_actions_and_delete_release_capacity(client, vm_payload):
 async def test_invalid_power_action_is_rejected(client, vm_payload):
     await create_node()
     tenant = await register_tenant(client)
-    vm = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["virtual_machines"][0]
+    vm = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "virtual_machines"
+    ][0]
     await drain_queue()
 
     # Already running: stop then stop again fails with a state conflict.
     await client.post(f"/api/v1/vms/{vm['id']}/actions/stop", headers=tenant["headers"])
     await drain_queue()
-    second = await client.post(
-        f"/api/v1/vms/{vm['id']}/actions/stop", headers=tenant["headers"]
-    )
+    second = await client.post(f"/api/v1/vms/{vm['id']}/actions/stop", headers=tenant["headers"])
     assert second.status_code == 409
     assert second.json()["error"]["code"] == "conflict"
 
@@ -128,9 +122,9 @@ async def test_invalid_power_action_is_rejected(client, vm_payload):
 async def test_resize_requires_stopped_state_and_adjusts_quota(client, vm_payload):
     node_id = await create_node()
     tenant = await register_tenant(client)
-    vm = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["virtual_machines"][0]
+    vm = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "virtual_machines"
+    ][0]
     await drain_queue()
 
     running_resize = await client.patch(
@@ -185,9 +179,9 @@ async def test_transition_helper_rejects_illegal_edges():
 async def test_job_attempts_are_recorded(client, vm_payload):
     await create_node()
     tenant = await register_tenant(client)
-    job_id = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["jobs"][0]
+    job_id = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "jobs"
+    ][0]
     await drain_queue()
 
     response = await client.get(f"/api/v1/jobs/{job_id}", headers=tenant["headers"])

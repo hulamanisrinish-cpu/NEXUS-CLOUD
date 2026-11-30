@@ -64,9 +64,7 @@ class MockInfrastructureProvider(InfrastructureProvider):
             outcome = "error"
             raise
         finally:
-            PROVIDER_REQUESTS.labels(
-                provider=self.name, operation=operation, outcome=outcome
-            ).inc()
+            PROVIDER_REQUESTS.labels(provider=self.name, operation=operation, outcome=outcome).inc()
             PROVIDER_LATENCY.labels(provider=self.name, operation=operation).observe(
                 asyncio.get_event_loop().time() - started
             )

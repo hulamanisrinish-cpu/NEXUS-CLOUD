@@ -62,7 +62,9 @@ async def seed() -> None:
         roles = {role.key: role for role in (await session.execute(select(Role))).scalars()}
 
         for email, password, full_name, is_superuser in DEMO_USERS:
-            user = (await session.execute(select(User).where(User.email == email))).scalar_one_or_none()
+            user = (
+                await session.execute(select(User).where(User.email == email))
+            ).scalar_one_or_none()
             if user is None:
                 user = await create_user(
                     session,
@@ -82,8 +84,10 @@ async def seed() -> None:
                     )
                 ).scalar_one_or_none()
                 if membership is None:
-                    role_key = "org_owner" if email.startswith("owner") else (
-                        "infra_operator" if email.startswith("ops") else "viewer"
+                    role_key = (
+                        "org_owner"
+                        if email.startswith("owner")
+                        else ("infra_operator" if email.startswith("ops") else "viewer")
                     )
                     session.add(
                         Membership(
@@ -164,13 +168,13 @@ async def seed() -> None:
                 provider_volume_id="vol-demo00000001",
             )
             session.add(volume)
-            await quota_service.reserve(session, organization.id, quota_service.QuotaRequest(disk_gb=512))
+            await quota_service.reserve(
+                session, organization.id, quota_service.QuotaRequest(disk_gb=512)
+            )
             await session.commit()
 
         existing_vms = (
-            await session.execute(
-                select(Quota).where(Quota.organization_id == organization.id)
-            )
+            await session.execute(select(Quota).where(Quota.organization_id == organization.id))
         ).scalar_one()
         if existing_vms.used_vms == 0:
             owner = (

@@ -59,7 +59,9 @@ class MembershipCreate(BaseModel):
         if value not in ROLE_DEFINITIONS:
             raise ValueError(f"Unknown role. Valid roles: {', '.join(ROLE_DEFINITIONS)}")
         if value == "super_admin":
-            raise ValueError("The super administrator role is a platform role and cannot be granted.")
+            raise ValueError(
+                "The super administrator role is a platform role and cannot be granted."
+            )
         return value
 
 

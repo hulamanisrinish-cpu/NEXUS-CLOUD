@@ -20,9 +20,9 @@ from tests.conftest import create_node, register_tenant
 
 
 async def _running_vm(client, tenant, vm_payload) -> int:
-    vm_id = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["virtual_machines"][0]["id"]
+    vm_id = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "virtual_machines"
+    ][0]["id"]
     await drain_queue()
     return vm_id
 
@@ -159,9 +159,7 @@ async def test_dry_run_does_not_mutate_state(client, vm_payload):
         await session.commit()
 
     async with AsyncSessionLocal() as session:
-        await run_reconciliation(
-            session, organization_id=tenant["organization_id"], dry_run=True
-        )
+        await run_reconciliation(session, organization_id=tenant["organization_id"], dry_run=True)
         still_held = (
             await session.execute(
                 select(ResourceReservation).where(

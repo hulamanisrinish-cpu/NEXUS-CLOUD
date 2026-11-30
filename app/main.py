@@ -78,7 +78,14 @@ def create_app() -> FastAPI:
         allow_origins=settings.CORS_ORIGINS,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-Organization-Id", "X-API-Key", "Idempotency-Key", "X-Request-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Organization-Id",
+            "X-API-Key",
+            "Idempotency-Key",
+            "X-Request-ID",
+        ],
         expose_headers=["X-Request-ID"],
     )
     app.add_middleware(RequestContextMiddleware)
@@ -101,7 +108,11 @@ def create_app() -> FastAPI:
 
     @app.get("/ready", tags=["health"])
     async def ready() -> dict[str, object]:
-        checks: dict[str, object] = {"database": False, "redis": None, "provider": settings.PROVIDER}
+        checks: dict[str, object] = {
+            "database": False,
+            "redis": None,
+            "provider": settings.PROVIDER,
+        }
         try:
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1"))

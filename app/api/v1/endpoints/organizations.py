@@ -55,7 +55,9 @@ async def list_organizations(
     if ctx.user.is_superuser:
         rows = (
             await db.execute(
-                select(Organization).where(Organization.deleted_at.is_(None)).order_by(Organization.id)
+                select(Organization)
+                .where(Organization.deleted_at.is_(None))
+                .order_by(Organization.id)
             )
         ).scalars()
         return list(rows)
@@ -274,12 +276,16 @@ async def remove_member(
         raise NotFound("Membership not found")
     if membership.role.key == "org_owner":
         owners = (
-            await db.execute(
-                select(Membership)
-                .join(Role, Role.id == Membership.role_id)
-                .where(Membership.organization_id == org_id, Role.key == "org_owner")
+            (
+                await db.execute(
+                    select(Membership)
+                    .join(Role, Role.id == Membership.role_id)
+                    .where(Membership.organization_id == org_id, Role.key == "org_owner")
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         if len(owners) <= 1:
             raise Conflict("An organization must retain at least one owner")
     await db.delete(membership)
@@ -302,9 +308,7 @@ async def list_api_keys(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Any:
     rows = (
-        await db.execute(
-            select(APIKey).where(APIKey.organization_id == org_id).order_by(APIKey.id)
-        )
+        await db.execute(select(APIKey).where(APIKey.organization_id == org_id).order_by(APIKey.id))
     ).scalars()
     return list(rows)
 

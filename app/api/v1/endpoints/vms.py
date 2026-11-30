@@ -61,9 +61,7 @@ async def list_vms(
         stmt = stmt.where(VirtualMachine.node_id == node_id)
     if search:
         like = f"%{search.lower()}%"
-        stmt = stmt.where(
-            or_(VirtualMachine.name.ilike(like), VirtualMachine.hostname.ilike(like))
-        )
+        stmt = stmt.where(or_(VirtualMachine.name.ilike(like), VirtualMachine.hostname.ilike(like)))
     field = sort.lstrip("-")
     column = SORTABLE.get(field, VirtualMachine.created_at)
     stmt = stmt.order_by(column.desc() if sort.startswith("-") else column.asc())
@@ -98,9 +96,7 @@ async def get_vm(
     ctx: Annotated[AuthContext, Depends(require_permission("vm:read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Any:
-    return await vm_service.get_vm(
-        db, organization_id=ctx.organization_id, vm_id=vm_id
-    )
+    return await vm_service.get_vm(db, organization_id=ctx.organization_id, vm_id=vm_id)
 
 
 @router.patch("/{vm_id}", response_model=VMRead)
@@ -155,6 +151,4 @@ async def vm_activity(
     ctx: Annotated[AuthContext, Depends(require_permission("vm:read"))],
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> Any:
-    return await vm_service.activity(
-        db, organization_id=ctx.organization_id, vm_id=vm_id
-    )
+    return await vm_service.activity(db, organization_id=ctx.organization_id, vm_id=vm_id)

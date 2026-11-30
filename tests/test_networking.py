@@ -141,9 +141,9 @@ async def test_security_group_rules_are_stored(client):
 async def test_volume_lifecycle_and_snapshot(client, vm_payload):
     await create_node()
     tenant = await register_tenant(client)
-    vm_id = (
-        await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)
-    ).json()["virtual_machines"][0]["id"]
+    vm_id = (await client.post("/api/v1/vms", headers=tenant["headers"], json=vm_payload)).json()[
+        "virtual_machines"
+    ][0]["id"]
 
     created = await client.post(
         "/api/v1/volumes", headers=tenant["headers"], json={"name": "data-disk", "size_gb": 100}
@@ -162,9 +162,7 @@ async def test_volume_lifecycle_and_snapshot(client, vm_payload):
     assert attached.status_code == 200
     assert attached.json()["status"] == "attached"
 
-    blocked_delete = await client.delete(
-        f"/api/v1/volumes/{volume_id}", headers=tenant["headers"]
-    )
+    blocked_delete = await client.delete(f"/api/v1/volumes/{volume_id}", headers=tenant["headers"])
     assert blocked_delete.status_code == 409
 
     snapshot = await client.post(
@@ -175,9 +173,7 @@ async def test_volume_lifecycle_and_snapshot(client, vm_payload):
     assert snapshot.status_code == 201
     assert snapshot.json()["status"] == "available"
 
-    detached = await client.post(
-        f"/api/v1/volumes/{volume_id}/detach", headers=tenant["headers"]
-    )
+    detached = await client.post(f"/api/v1/volumes/{volume_id}/detach", headers=tenant["headers"])
     assert detached.status_code == 200
 
     deleted = await client.delete(f"/api/v1/volumes/{volume_id}", headers=tenant["headers"])

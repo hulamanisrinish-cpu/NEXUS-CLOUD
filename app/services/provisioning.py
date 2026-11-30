@@ -105,9 +105,7 @@ def add_outbox(session: AsyncSession, topic: str, payload: dict) -> OutboxEvent:
     return event
 
 
-async def _release_vm_resources(
-    session: AsyncSession, vm: VirtualMachine, *, reason: str
-) -> None:
+async def _release_vm_resources(session: AsyncSession, vm: VirtualMachine, *, reason: str) -> None:
     reservation = (
         await session.execute(
             select(ResourceReservation)
@@ -153,9 +151,9 @@ async def _release_vm_resources(
         int(
             (
                 await session.execute(
-                    select(func.count()).select_from(ResourceReservation).where(
-                        ResourceReservation.state == ReservationState.HELD
-                    )
+                    select(func.count())
+                    .select_from(ResourceReservation)
+                    .where(ResourceReservation.state == ReservationState.HELD)
                 )
             ).scalar_one()
         )
@@ -272,8 +270,7 @@ async def create_vms(
                     memory_mb=payload.memory_mb,
                     disk_gb=payload.disk_gb,
                     state=ReservationState.HELD,
-                    expires_at=_utcnow()
-                    + timedelta(minutes=settings.RESERVATION_TTL_MINUTES),
+                    expires_at=_utcnow() + timedelta(minutes=settings.RESERVATION_TTL_MINUTES),
                 )
             )
             session.add(
@@ -378,9 +375,7 @@ async def _replay(
     organization_id: int,
 ) -> tuple[list[VirtualMachine], list[int], bool]:
     if record.request_hash != digest:
-        raise Conflict(
-            "This Idempotency-Key was already used with a different request body"
-        )
+        raise Conflict("This Idempotency-Key was already used with a different request body")
     if record.state != "completed" or not record.response_body:
         raise Conflict("A request with this Idempotency-Key is still in progress")
     data = record.response_body
@@ -409,9 +404,9 @@ async def _refresh_queue_depth(session: AsyncSession) -> None:
     for status in (JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.FAILED):
         count = (
             await session.execute(
-                select(func.count()).select_from(ProvisioningJob).where(
-                    ProvisioningJob.status == status
-                )
+                select(func.count())
+                .select_from(ProvisioningJob)
+                .where(ProvisioningJob.status == status)
             )
         ).scalar_one()
         QUEUE_DEPTH.labels(status=status.value).set(int(count))
@@ -495,7 +490,9 @@ async def process_job(
             await session.commit()
             return True
 
-        provider = build_provider(vm.provider if vm else settings.PROVIDER, session_factory=session_factory)
+        provider = build_provider(
+            vm.provider if vm else settings.PROVIDER, session_factory=session_factory
+        )
         try:
             await asyncio.wait_for(
                 _execute(session, job, vm, provider),
@@ -505,14 +502,10 @@ async def process_job(
             job.status = JobStatus.SUCCEEDED
             job.finished_at = _utcnow()
             job.last_error = None
-            await _finish_attempt(
-                session, job, status=JobStatus.SUCCEEDED, duration_ms=duration_ms
-            )
+            await _finish_attempt(session, job, status=JobStatus.SUCCEEDED, duration_ms=duration_ms)
             JOB_COUNT.labels(type=job.job_type.value, status="succeeded").inc()
             JOB_DURATION.labels(type=job.job_type.value).observe(duration_ms / 1000)
-            await quota_service.release(
-                session, job.organization_id, QuotaRequest(jobs=1)
-            )
+            await quota_service.release(session, job.organization_id, QuotaRequest(jobs=1))
             add_outbox(
                 session,
                 "provisioning.job.succeeded",
@@ -525,17 +518,13 @@ async def process_job(
             # the committed rows and record the failure in a clean transaction.
             await session.rollback()
             job = (
-                await session.execute(
-                    select(ProvisioningJob).where(ProvisioningJob.id == job_id)
-                )
+                await session.execute(select(ProvisioningJob).where(ProvisioningJob.id == job_id))
             ).scalar_one()
             vm = None
             if job.virtual_machine_id is not None:
                 vm = (
                     await session.execute(
-                        select(VirtualMachine).where(
-                            VirtualMachine.id == job.virtual_machine_id
-                        )
+                        select(VirtualMachine).where(VirtualMachine.id == job.virtual_machine_id)
                     )
                 ).scalar_one_or_none()
             retryable = not isinstance(exc, InfrastructureError) or exc.retryable
@@ -635,7 +624,12 @@ async def _execute(
             # Already created (at-least-once retry after a late ack).
             lifecycle.transition(session, vm, VMStatus.RUNNING, reason="already provisioned")
             return
-        if vm.status in (VMStatus.REQUESTED, VMStatus.QUEUED, VMStatus.FAILED, VMStatus.PROVISIONING):
+        if vm.status in (
+            VMStatus.REQUESTED,
+            VMStatus.QUEUED,
+            VMStatus.FAILED,
+            VMStatus.PROVISIONING,
+        ):
             lifecycle.transition(session, vm, VMStatus.PROVISIONING, reason="worker started")
         node = (
             await session.execute(select(ComputeNode).where(ComputeNode.id == vm.node_id))
@@ -682,7 +676,11 @@ async def _execute(
         add_outbox(
             session,
             "vm.running",
-            {"vm_id": vm.id, "organization_id": vm.organization_id, "instance_id": info.instance_id},
+            {
+                "vm_id": vm.id,
+                "organization_id": vm.organization_id,
+                "instance_id": info.instance_id,
+            },
         )
         return
 

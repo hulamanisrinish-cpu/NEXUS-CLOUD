@@ -271,9 +271,7 @@ async def reserve_capacity(
     return rowcount(result) == 1
 
 
-async def release_capacity(
-    session: AsyncSession, node_id: int, request: PlacementRequest
-) -> None:
+async def release_capacity(session: AsyncSession, node_id: int, request: PlacementRequest) -> None:
     from sqlalchemy import case
 
     await session.execute(

@@ -124,9 +124,7 @@ async def _resolve_organization(
         ).scalar_one_or_none()
         if organization is None:
             raise NotFound("Organization not found")
-        membership = await get_membership(
-            session, organization_id=organization_id, user_id=user.id
-        )
+        membership = await get_membership(session, organization_id=organization_id, user_id=user.id)
         if membership is None and not user.is_superuser:
             raise NotFound("Organization not found")
         return organization, membership, membership.role if membership else None
@@ -135,9 +133,7 @@ async def _resolve_organization(
         return None, None, None
 
     memberships = list(
-        (
-            await session.execute(select(Membership).where(Membership.user_id == user.id))
-        )
+        (await session.execute(select(Membership).where(Membership.user_id == user.id)))
         .scalars()
         .all()
     )
@@ -186,9 +182,7 @@ async def get_auth_context(
             if await is_revoked(payload["jti"]):
                 raise Unauthorized("Access token has been revoked")
         except TokenStoreUnavailable as exc:
-            raise ProviderUnavailable(
-                "Authentication revocation store is unavailable"
-            ) from exc
+            raise ProviderUnavailable("Authentication revocation store is unavailable") from exc
         user = (
             await db.execute(select(User).where(User.id == int(payload["sub"])))
         ).scalar_one_or_none()
@@ -206,9 +200,7 @@ async def get_auth_context(
                     select(Organization).where(Organization.id == api_key.organization_id)
                 )
             ).scalar_one()
-        key_membership = await get_membership(
-            db, organization_id=organization.id, user_id=user.id
-        )
+        key_membership = await get_membership(db, organization_id=organization.id, user_id=user.id)
         if key_membership is None:
             raise Forbidden("API key owner is not a member of this organization")
         membership = key_membership

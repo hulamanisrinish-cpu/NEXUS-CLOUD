@@ -49,6 +49,10 @@ async def dependencies(
 
     return {
         "database": {"ok": database_ok},
-        "provider": {"name": provider.name, "ok": provider_ok, "simulated": provider.name == "mock"},
+        "provider": {
+            "name": provider.name,
+            "ok": provider_ok,
+            "simulated": provider.name == "mock",
+        },
         "provisioning_mode": settings.PROVISIONING_MODE,
     }
