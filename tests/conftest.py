@@ -27,8 +27,11 @@ os.environ["EXPOSE_RESET_TOKEN"] = "true"
 os.environ["PROVISIONING_RETRY_BASE_SECONDS"] = "0"
 os.environ["PROVISIONING_JOB_TIMEOUT_SECONDS"] = "30"
 
-_DB_DIR = Path(tempfile.mkdtemp(prefix="nexus-tests-"))
-os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{(_DB_DIR / 'test.db').as_posix()}"
+# An externally supplied DATABASE_URL wins, so the CI PostgreSQL matrix entry really
+# exercises PostgreSQL. Otherwise the suite gets a throwaway SQLite file.
+if not os.environ.get("DATABASE_URL"):
+    _DB_DIR = Path(tempfile.mkdtemp(prefix="nexus-tests-"))
+    os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{(_DB_DIR / 'test.db').as_posix()}"
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402
